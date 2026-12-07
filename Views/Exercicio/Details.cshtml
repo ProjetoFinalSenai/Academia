@@ -1,0 +1,56 @@
+@model Academia.Models.Exercicio
+
+@{
+    ViewData["Title"] = "Detalhes do Exercício";
+}
+
+<h2 class="mb-4">Detalhes do Exercício</h2>
+
+<div class="card">
+    <div class="card-body">
+
+        <dl class="row">
+
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@Model.Nome</dd>
+
+            <dt class="col-sm-3">Grupo muscular</dt>
+            <dd class="col-sm-9">@Model.GrupoMuscular</dd>
+
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">
+                @(string.IsNullOrWhiteSpace(Model.Descricao)
+                    ? "Sem descrição"
+                    : Model.Descricao)
+            </dd>
+
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                @if (Model.Ativo == true)
+                {
+                    <span class="badge bg-success">Ativo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inativo</span>
+                }
+            </dd>
+
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Voltar
+        </a>
+
+        @if (User.IsInRole("Administrador")
+            || User.IsInRole("Personal"))
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.ExercicioId"
+               class="btn btn-warning">
+                Editar
+            </a>
+        }
+
+    </div>
+</div>

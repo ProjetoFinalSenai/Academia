@@ -1,6 +1,7 @@
 ﻿using Academia.Data;
 using Academia.Models;
 using Academia.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -183,5 +184,119 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
         return RedirectToAction("Login", "Account");
+    }
+
+    // LISTAR TODOS OS USUÁRIOS
+    [Authorize(Roles = "Administrador")]
+    [HttpGet]
+    public async Task<IActionResult> Usuarios()
+    {
+        var usuarios = await _userManager.Users
+            .OrderBy(u => u.Email)
+            .ToListAsync();
+
+        return View(usuarios);
+    }
+
+    // ABRIR FORMULÁRIO DE REDEFINIÇÃO
+    [Authorize(Roles = "Administrador")]
+    [HttpGet]
+    public async Task<IActionResult> RedefinirSenha(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return NotFound();
+
+        var usuario = await _userManager.FindByIdAsync(id);
+
+        if (usuario == null)
+            return NotFound();
+
+        var model = new RedefinirSenhaViewModel
+        {
+            UsuarioId = usuario.Id,
+            Email = usuario.Email
+        };
+
+        return View(model);
+    }
+
+    // REDEFINIR SENHA
+    [Authorize(Roles = "Administrador")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RedefinirSenha(
+        RedefinirSenhaViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var usuario = await _userManager.FindByIdAsync(model.UsuarioId);
+
+        if (usuario == null)
+            return NotFound();
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(usuario);
+
+        var resultado = await _userManager.ResetPasswordAsync(
+            usuario,
+            token,
+            model.NovaSenha
+        );
+
+        if (resultado.Succeeded)
+        {
+            TempData["Sucesso"] = $"Senha de {usuario.Email} redefinida com sucesso!";
+            return RedirectToAction(nameof(Usuarios));
+        }
+
+        foreach (var erro in resultado.Errors)
+            ModelState.AddModelError("", erro.Description);
+
+        model.Email = usuario.Email;
+
+        return View(model);
+    }
+
+    // ABRIR A TELA DE ALTERAÇÃO
+    [Authorize]
+    [HttpGet]
+    public IActionResult AlterarSenha()
+    {
+        return View();
+    }
+
+    // ALTERAR A SENHA
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AlterarSenha(
+        AlterarSenhaViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var usuario = await _userManager.GetUserAsync(User);
+
+        if (usuario == null)
+            return RedirectToAction("Login");
+
+        var resultado = await _userManager.ChangePasswordAsync(
+            usuario,
+            model.SenhaAtual,
+            model.NovaSenha
+        );
+
+        if (resultado.Succeeded)
+        {
+            TempData["Sucesso"] = "Sua senha foi alterada com sucesso!";
+            return RedirectToAction("Index", "Home");
+        }
+
+        foreach (var erro in resultado.Errors)
+        {
+            ModelState.AddModelError("", erro.Description);
+        }
+
+        return View(model);
     }
 }
