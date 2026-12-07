@@ -1,0 +1,89 @@
+@model IEnumerable<Academia.Models.Aluno>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.UsuarioId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Nome)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Cpf)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Telefone)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PlanoId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DataMatricula)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Ativo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.FichasTreinos)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PersonalAlunos)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Plano)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.UsuarioId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Nome)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Cpf)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Telefone)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PlanoId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DataMatricula)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Ativo)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.FichasTreinos)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.PersonalAlunos)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Plano)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.AlunoId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.AlunoId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.AlunoId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
