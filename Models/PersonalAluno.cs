@@ -26,5 +26,5 @@ public partial class PersonalAluno
 
     [ForeignKey("PersonalId")]
     [InverseProperty("PersonalAlunos")]
-    public virtual Personai Personal { get; set; } = null!;
+    public virtual Personal Personal { get; set; } = null!;
 }

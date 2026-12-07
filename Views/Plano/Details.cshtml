@@ -1,0 +1,54 @@
+@model Academia.Models.Plano
+
+@{
+    ViewData["Title"] = "Detalhes do Plano";
+}
+
+<div class="container mt-4">
+
+    <h2>Detalhes do Plano</h2>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">Código</dt>
+        <dd class="col-sm-9">@Model.PlanoId</dd>
+
+        <dt class="col-sm-3">Nome</dt>
+        <dd class="col-sm-9">@Model.Nome</dd>
+
+        <dt class="col-sm-3">Valor mensal</dt>
+        <dd class="col-sm-9">@Model.ValorMensal.ToString("C")</dd>
+
+        <dt class="col-sm-3">Duração</dt>
+        <dd class="col-sm-9">
+            @Model.DuracaoMeses @(Model.DuracaoMeses == 1 ? "mês" : "meses")
+        </dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+            @if (Model.Ativo == true)
+            {
+                <span class="badge bg-success">Ativo</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inativo</span>
+            }
+        </dd>
+
+    </dl>
+
+    <div class="mt-4">
+        <a asp-action="Edit"
+           asp-route-id="@Model.PlanoId"
+           class="btn btn-warning">
+            Editar
+        </a>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Voltar
+        </a>
+    </div>
+
+</div>

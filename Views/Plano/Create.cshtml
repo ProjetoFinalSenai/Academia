@@ -1,0 +1,90 @@
+@model Academia.Models.Plano
+
+@{
+    ViewData["Title"] = "Cadastrar Plano";
+}
+
+<div class="container mt-4">
+
+    <h2>Cadastrar Plano</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nome" class="form-label">
+                        Nome do plano
+                    </label>
+
+                    <input asp-for="Nome" class="form-control"
+                           placeholder="Ex.: Plano Mensal" />
+
+                    <span asp-validation-for="Nome"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ValorMensal" class="form-label">
+                        Valor mensal
+                    </label>
+
+                    <input asp-for="ValorMensal"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           class="form-control"
+                           placeholder="Ex.: 99.90" />
+
+                    <span asp-validation-for="ValorMensal"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DuracaoMeses" class="form-label">
+                        Duração (meses)
+                    </label>
+
+                    <input asp-for="DuracaoMeses"
+                           type="number"
+                           min="1"
+                           class="form-control"
+                           placeholder="Ex.: 12" />
+
+                    <span asp-validation-for="DuracaoMeses"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="Ativo" class="form-check-input" />
+
+                    <label asp-for="Ativo" class="form-check-label">
+                        Plano ativo
+                    </label>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        Cadastrar
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Voltar
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

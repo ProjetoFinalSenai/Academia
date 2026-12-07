@@ -35,7 +35,7 @@ public partial class FichasTreino
 
     [ForeignKey("PersonalId")]
     [InverseProperty("FichasTreinos")]
-    public virtual Personai Personal { get; set; } = null!;
+    public virtual Personal Personal { get; set; } = null!;
 
     [ForeignKey("PersonalId, AlunoId")]
     [InverseProperty("FichasTreinos")]

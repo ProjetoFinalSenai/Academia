@@ -1,0 +1,54 @@
+@model Academia.Models.Plano
+
+@{
+    ViewData["Title"] = "Excluir Plano";
+}
+
+<div class="container mt-4">
+
+    <h2>Excluir Plano</h2>
+    <hr />
+
+    <div class="alert alert-warning">
+        Tem certeza de que deseja excluir este plano?
+        Esta ação não poderá ser desfeita.
+    </div>
+
+    <dl class="row">
+
+        <dt class="col-sm-3">Código</dt>
+        <dd class="col-sm-9">@Model.PlanoId</dd>
+
+        <dt class="col-sm-3">Nome</dt>
+        <dd class="col-sm-9">@Model.Nome</dd>
+
+        <dt class="col-sm-3">Valor mensal</dt>
+        <dd class="col-sm-9">@Model.ValorMensal.ToString("C")</dd>
+
+        <dt class="col-sm-3">Duração</dt>
+        <dd class="col-sm-9">
+            @Model.DuracaoMeses @(Model.DuracaoMeses == 1 ? "mês" : "meses")
+        </dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">
+            @(Model.Ativo == true ? "Ativo" : "Inativo")
+        </dd>
+
+    </dl>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.PlanoId"
+          method="post">
+
+        <button type="submit" class="btn btn-danger">
+            Confirmar exclusão
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>

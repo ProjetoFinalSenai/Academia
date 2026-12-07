@@ -16,7 +16,7 @@ public partial class AcademiaContext : DbContext
     public virtual DbSet<Exercicio> Exercicios { get; set; }
     public virtual DbSet<FichaExercicio> FichaExercicios { get; set; }
     public virtual DbSet<FichasTreino> FichasTreinos { get; set; }
-    public virtual DbSet<Personai> Personais { get; set; }
+    public virtual DbSet<Personal> Personais { get; set; }
     public virtual DbSet<PersonalAluno> PersonalAlunos { get; set; }
     public virtual DbSet<Plano> Planos { get; set; }
 
@@ -85,7 +85,7 @@ public partial class AcademiaContext : DbContext
                 .HasConstraintName("FK__FichasTreino__02084FDA");
         });
 
-        modelBuilder.Entity<Personai>(entity =>
+        modelBuilder.Entity<Personal>(entity =>
         {
             entity.HasKey(e => e.PersonalId).HasName("PK__Personai__283437F38D06553A");
 

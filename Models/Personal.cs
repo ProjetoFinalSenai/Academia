@@ -8,7 +8,7 @@ namespace Academia.Models;
 
 [Index("UsuarioId", Name = "UQ__Personai__2B3DE7B9BF1545EB", IsUnique = true)]
 [Index("Cref", Name = "UQ__Personai__AD7150F6E027FC3D", IsUnique = true)]
-public partial class Personai
+public partial class Personal
 {
     [Key]
     public int PersonalId { get; set; }
