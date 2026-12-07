@@ -1,0 +1,138 @@
+
+@model IEnumerable<Academia.ViewModels.PersonalAlunoViewModel>
+
+@{
+    ViewData["Title"] = "Alunos dos Personais";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Alunos dos Personais</h2>
+            <p class="text-muted">
+                Gerenciamento dos vínculos entre alunos e personais.
+            </p>
+        </div>
+
+        <a asp-controller="PersonalAluno"
+           asp-action="Create"
+           class="btn btn-primary">
+            <i class="bi bi-person-plus"></i>
+            Vincular aluno
+        </a>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Sucesso"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Nenhum aluno vinculado até o momento.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                @if (User.IsInRole("Administrador"))
+                                {
+                                    <th>Personal</th>
+                                }
+
+                                <th>Aluno</th>
+                                <th>Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var vinculo in Model)
+                            {
+                                <tr>
+                                    @if (User.IsInRole("Administrador"))
+                                    {
+                                        <td>
+                                            @vinculo.NomePersonal
+                                        </td>
+                                    }
+
+                                    <td>
+                                        @vinculo.NomeAluno
+                                    </td>
+
+                                    <td>
+                                        @if (vinculo.Ativo == true)
+                                        {
+                                            <span class="badge bg-success">
+                                                Ativo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                Inativo
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <form asp-controller="PersonalAluno"
+                                              asp-action="AlterarStatus"
+                                              method="post"
+                                              class="d-inline">
+
+                                            <input type="hidden"
+                                                   name="personalId"
+                                                   value="@vinculo.PersonalId" />
+
+                                            <input type="hidden"
+                                                   name="alunoId"
+                                                   value="@vinculo.AlunoId" />
+
+                                            @if (vinculo.Ativo == true)
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Deseja realmente desativar este vínculo?')">
+                                                    Desativar
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success">
+                                                    Reativar
+                                                </button>
+                                            }
+
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
