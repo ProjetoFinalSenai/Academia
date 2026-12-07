@@ -1,0 +1,79 @@
+
+@model Academia.Models.Personal
+
+@{
+    ViewData["Title"] = "Detalhes do Personal";
+}
+
+<div class="container mt-4">
+
+    <h2>Detalhes do Personal</h2>
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">
+                    Nome
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Nome
+                </dd>
+
+                <dt class="col-sm-3">
+                    CREF
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Cref
+                </dd>
+
+                <dt class="col-sm-3">
+                    Especialidade
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Especialidade
+                </dd>
+
+                <dt class="col-sm-3">
+                    E-mail
+                </dt>
+
+                <dd class="col-sm-9">
+                    @ViewBag.Email
+                </dd>
+
+                <dt class="col-sm-3">
+                    Situação
+                </dt>
+
+                <dd class="col-sm-9">
+                    @if (Model.Ativo == true)
+                    {
+                        <span class="badge bg-success">Ativo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inativo</span>
+                    }
+                </dd>
+
+            </dl>
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.PersonalId"
+               class="btn btn-warning">
+                Editar
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Voltar
+            </a>
+
+        </div>
+    </div>
+</div>

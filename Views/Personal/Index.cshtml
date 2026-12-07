@@ -1,0 +1,113 @@
+
+@model IEnumerable<Academia.Models.Personal>
+
+@{
+    ViewData["Title"] = "Personais";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Personais</h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            Novo Personal
+        </a>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                 <h2>Personais</h2>
+
+                 <a asp-controller="Personal"
+                     asp-action="Create"
+                     class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Cadastrar Personal
+                 </a>
+             </div>
+
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CREF</th>
+                        <th>Especialidade</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var personal in Model)
+                    {
+                        <tr>
+                            <td>@personal.Nome</td>
+                            <td>@personal.Cref</td>
+                            <td>@personal.Especialidade</td>
+
+                            <td>
+                                @if (personal.Ativo == true)
+                                {
+                                    <span class="badge bg-success">
+                                        Ativo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        Inativo
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@personal.PersonalId"
+                                   class="btn btn-info btn-sm">
+                                    Detalhes
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@personal.PersonalId"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+
+                                <form asp-action="AlterarStatus"
+                                      asp-route-id="@personal.PersonalId"
+                                      method="post"
+                                      class="d-inline">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-sm @(personal.Ativo == true ? "btn-danger" : "btn-success")">
+
+                                        @(personal.Ativo == true ? "Inativar" : "Ativar")
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Any())
+            {
+                <p class="text-center text-muted">
+                    Nenhum personal cadastrado.
+                </p>
+            }
+
+        </div>
+    </div>
+</div>

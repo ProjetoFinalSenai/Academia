@@ -13,34 +13,31 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.UsuarioId)
+                Nome
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Nome)
+                CPF
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Cpf)
+                Telefone
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Telefone)
+                Id Plano
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.PlanoId)
+                Data da Matrícula
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.DataMatricula)
+                Status
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Ativo)
+                Fichas de Treino
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.FichasTreinos)
+                Personal
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.PersonalAlunos)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Plano)
+                Plano
             </th>
             <th></th>
         </tr>
@@ -48,9 +45,6 @@
     <tbody>
 @foreach (var item in Model) {
         <tr>
-            <td>
-                @Html.DisplayFor(model => item.UsuarioId)
-            </td>
             <td>
                 @Html.DisplayFor(model => item.Nome)
             </td>
@@ -76,7 +70,10 @@
                 @Html.DisplayFor(model => item.PersonalAlunos)
             </td>
             <td>
-                @Html.DisplayFor(model => item.Plano)
+                    @foreach (var aluno in Model)
+                    {
+                        <p>@aluno.Plano?.Nome</p>
+                    }
             </td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.AlunoId">Edit</a> |

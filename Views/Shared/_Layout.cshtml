@@ -19,34 +19,95 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.IsInRole("Administrador"))
+
+                        @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
+                            @if (User.IsInRole("Administrador"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Plano"
+                                       asp-action="Index">
+                                        Planos
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Personal"
+                                       asp-action="Index">
+                                        Personais
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Aluno"
+                                       asp-action="Index">
+                                        Alunos
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Aluno"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="FichaTreino"
+                                       asp-action="MinhasFichas">
+                                        Minhas Fichas
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Personal"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="FichaTreino"
+                                       asp-action="Index">
+                                        Fichas de Treino
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item ms-auto">
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        Sair
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-auto">
                                 <a class="nav-link text-dark"
-                                   asp-controller="Plano"
-                                   asp-action="Index">
-                                    Planos
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Entrar
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="btn btn-primary"
+                                   asp-controller="Account"
+                                   asp-action="Cadastrar">
+                                    Cadastrar-se
                                 </a>
                             </li>
                         }
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <form asp-controller="Account"
-                                  asp-action="Logout"
-                                  method="post">
 
-                                <button type="submit" class="btn btn-outline-danger">
-                                    Sair
-                                </button>
-
-                            </form>
-                        }
                     </ul>
                 </div>
             </div>

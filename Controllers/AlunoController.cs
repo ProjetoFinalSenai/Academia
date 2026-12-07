@@ -26,13 +26,11 @@ public class AlunoController : Controller
     }
 
     // GET: Aluno/Index
-    [Authorize]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Index()
     {
-        var usuarioId = _userManager.GetUserId(User);
-
         var alunos = await _context.Alunos
-            .Where(a => a.UsuarioId == usuarioId)
+            .Include(a => a.Plano)
             .ToListAsync();
 
         return View(alunos);
