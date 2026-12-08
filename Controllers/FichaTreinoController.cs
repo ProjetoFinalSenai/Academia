@@ -272,23 +272,60 @@ public class FichaTreinoController : Controller
         return RedirectToAction(nameof(Details), new { id = ficha.FichaId });
     }
 
-    // Altera a situação da ficha.
-    // Somente o personal responsável pode fazer isso.
+
+    // ==========================================
+    // EXCLUIR FICHA DE TREINO
+    // ==========================================
+
     [Authorize(Roles = "Personal")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AlterarStatus(int id)
+    public async Task<IActionResult> Excluir(int id)
     {
+        // Verifica se o personal tem autorização
+        // para acessar esta ficha
         var ficha = await ObterFichaAutorizada(id);
 
         if (ficha == null)
-            return NotFound();
+        {
+            TempData["Erro"] = "Ficha de treino não encontrada ou acesso não autorizado.";
+            return RedirectToAction(nameof(Index));
+        }
 
-        ficha.Ativa = ficha.Ativa != true;
+        try
+        {
+            // Busca os dias da ficha
+            var dias = await _context.DiasTreinos
+                .Where(d => d.FichaId == id)
+                .ToListAsync();
 
-        await _context.SaveChangesAsync();
+            var diasIds = dias
+                .Select(d => d.DiaTreinoId)
+                .ToList();
 
-        TempData["Sucesso"] = "Status da ficha alterado.";
+            // Busca os exercícios associados aos dias
+            var exercicios = await _context.FichaExercicios
+                .Where(fe => diasIds.Contains(fe.DiaTreinoId))
+                .ToListAsync();
+
+            // Remove primeiro os exercícios
+            _context.FichaExercicios.RemoveRange(exercicios);
+
+            // Depois remove os dias
+            _context.DiasTreinos.RemoveRange(dias);
+
+            // Por último remove a ficha
+            _context.FichasTreinos.Remove(ficha);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Sucesso"] = "Ficha de treino excluída com sucesso!";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Erro"] =
+                "Não foi possível excluir a ficha de treino devido a registros associados.";
+        }
 
         return RedirectToAction(nameof(Index));
     }

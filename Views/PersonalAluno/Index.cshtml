@@ -35,6 +35,18 @@
         </div>
     }
 
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Erro"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
     @if (Model == null || !Model.Any())
     {
         <div class="alert alert-info">
@@ -66,6 +78,7 @@
                             @foreach (var vinculo in Model)
                             {
                                 <tr>
+
                                     @if (User.IsInRole("Administrador"))
                                     {
                                         <td>
@@ -93,10 +106,14 @@
                                     </td>
 
                                     <td class="text-center">
+
                                         <form asp-controller="PersonalAluno"
                                               asp-action="AlterarStatus"
                                               method="post"
-                                              class="d-inline">
+                                              class="d-inline"
+                                              onsubmit="return confirm('Deseja realmente alterar o status deste vínculo?');">
+
+                                            @Html.AntiForgeryToken()
 
                                             <input type="hidden"
                                                    name="personalId"
@@ -109,8 +126,7 @@
                                             @if (vinculo.Ativo == true)
                                             {
                                                 <button type="submit"
-                                                        class="btn btn-sm btn-outline-danger"
-                                                        onclick="return confirm('Deseja realmente desativar este vínculo?')">
+                                                        class="btn btn-sm btn-outline-danger">
                                                     Desativar
                                                 </button>
                                             }
@@ -118,11 +134,36 @@
                                             {
                                                 <button type="submit"
                                                         class="btn btn-sm btn-outline-success">
-                                                    Reativar
+                                                    Ativar
                                                 </button>
                                             }
 
                                         </form>
+
+                                        <form asp-controller="PersonalAluno"
+                                              asp-action="Excluir"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Tem certeza de que deseja excluir definitivamente este vínculo?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="personalId"
+                                                   value="@vinculo.PersonalId" />
+
+                                            <input type="hidden"
+                                                   name="alunoId"
+                                                   value="@vinculo.AlunoId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                <i class="bi bi-trash"></i>
+                                                Excluir
+                                            </button>
+
+                                        </form>
+
                                     </td>
                                 </tr>
                             }

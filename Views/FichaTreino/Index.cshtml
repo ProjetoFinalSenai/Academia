@@ -15,6 +15,9 @@
                 Nova ficha
             </a>
         }
+
+        
+
     </div>
 
     @if (TempData["Sucesso"] != null)
@@ -54,6 +57,8 @@
                 <tbody>
                     @foreach (var ficha in Model)
                     {
+                        
+
                         <tr>
                             <td>@ficha.Titulo</td>
                             <td>@ficha.NomeAluno</td>
@@ -76,18 +81,32 @@
                                     Visualizar
                                 </a>
 
+                                <a asp-controller="DiasTreino"
+                                   asp-action="Index"
+                                   asp-route-fichaId="@ficha.FichaId"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-calendar-week"></i>
+                                    Dias de Treino
+                                </a>
+
                                 @if (User.IsInRole("Personal"))
                                 {
-                                    <form asp-action="AlterarStatus"
+                                    <form asp-controller="FichaTreino"
+                                          asp-action="Excluir"
                                           asp-route-id="@ficha.FichaId"
                                           method="post"
-                                          class="d-inline">
+                                          class="d-inline"
+                                          onsubmit="return confirm('Tem certeza de que deseja excluir definitivamente esta ficha de treino e todos os seus dias e exercícios?');">
+
                                         @Html.AntiForgeryToken()
+
                                         <button type="submit"
-                                                class="btn btn-sm btn-warning">
-                                            Alterar status
+                                                class="btn btn-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                            Excluir
                                         </button>
-                                    </form>
+
+                                    </form> 
                                 }
                             </td>
                         </tr>

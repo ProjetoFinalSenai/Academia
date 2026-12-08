@@ -126,26 +126,41 @@ public class ExercicioController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // ATIVAR / INATIVAR
+    // EXCLUIR - DELETE
+
     [Authorize(Roles = "Administrador,Personal")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AlterarStatus(int id)
+    public async Task<IActionResult> Excluir(int id)
     {
         var exercicio = await _context.Exercicios
             .FirstOrDefaultAsync(e => e.ExercicioId == id);
 
         if (exercicio == null)
-            return NotFound();
+        {
+            TempData["Erro"] = "Exercício não encontrado.";
+            return RedirectToAction(nameof(Index));
+        }
 
-        exercicio.Ativo = exercicio.Ativo != true;
+        // Verifica se o exercício está sendo utilizado em alguma ficha.
+        bool estaEmUso = await _context.FichaExercicios
+            .AnyAsync(fe => fe.ExercicioId == id);
+
+        if (estaEmUso)
+        {
+            TempData["Erro"] =
+                "Não é possível excluir este exercício, pois ele está associado a uma ou mais fichas de treino.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        _context.Exercicios.Remove(exercicio);
 
         await _context.SaveChangesAsync();
 
-        TempData["Sucesso"] = exercicio.Ativo == true
-            ? "Exercício ativado com sucesso!"
-            : "Exercício inativado com sucesso!";
+        TempData["Sucesso"] = "Exercício excluído com sucesso.";
 
         return RedirectToAction(nameof(Index));
     }
+
 }

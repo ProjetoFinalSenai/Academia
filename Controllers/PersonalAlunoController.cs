@@ -224,7 +224,10 @@ public class PersonalAlunoController : Controller
                 pa.AlunoId == alunoId);
 
         if (vinculo == null)
-            return NotFound();
+        {
+            TempData["Erro"] = "Vínculo não encontrado.";
+            return RedirectToAction(nameof(Index));
+        }
 
         // Personal só pode alterar seus próprios vínculos
         if (User.IsInRole("Personal"))
@@ -250,6 +253,76 @@ public class PersonalAlunoController : Controller
         TempData["Sucesso"] = vinculo.Ativo == true
             ? "Vínculo ativado com sucesso!"
             : "Vínculo desativado com sucesso!";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ==========================================
+    // EXCLUIR VÍNCULO
+    // ==========================================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Excluir(
+        int personalId,
+        int alunoId)
+    {
+        var vinculo = await _context.PersonalAlunos
+            .FirstOrDefaultAsync(pa =>
+                pa.PersonalId == personalId &&
+                pa.AlunoId == alunoId);
+
+        if (vinculo == null)
+        {
+            TempData["Erro"] = "Vínculo não encontrado.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Personal só pode excluir seus próprios vínculos
+        if (User.IsInRole("Personal"))
+        {
+            var usuarioId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            var personal = await _context.Personais
+                .FirstOrDefaultAsync(p =>
+                    p.UsuarioId == usuarioId);
+
+            if (personal == null ||
+                personal.PersonalId != vinculo.PersonalId)
+            {
+                return Forbid();
+            }
+        }
+
+        // Verifica se existem fichas associadas ao vínculo
+        bool possuiFichas = await _context.FichasTreinos
+            .AnyAsync(f =>
+                f.PersonalId == personalId &&
+                f.AlunoId == alunoId);
+
+        if (possuiFichas)
+        {
+            TempData["Erro"] =
+                "Não é possível excluir este vínculo porque existem fichas de treino associadas a ele. Você pode desativá-lo para preservar o histórico.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            _context.PersonalAlunos.Remove(vinculo);
+
+            await _context.SaveChangesAsync();
+
+            TempData["Sucesso"] =
+                "Vínculo excluído com sucesso!";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Erro"] =
+                "Não foi possível excluir o vínculo porque existem outros registros associados a ele.";
+        }
 
         return RedirectToAction(nameof(Index));
     }
@@ -287,7 +360,8 @@ public class PersonalAlunoController : Controller
         }
         else
         {
-            model.PersonaisDisponiveis = new List<SelectListItem>();
+            model.PersonaisDisponiveis =
+                new List<SelectListItem>();
         }
     }
 }

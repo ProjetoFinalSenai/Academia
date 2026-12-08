@@ -50,7 +50,8 @@ namespace Academia.Controllers
             if (personal == null)
                 return NotFound();
 
-            var usuario = await _userManager.FindByIdAsync(personal.UsuarioId);
+            var usuario = await _userManager
+                .FindByIdAsync(personal.UsuarioId);
 
             ViewBag.Email = usuario?.Email;
 
@@ -176,7 +177,8 @@ namespace Academia.Controllers
                 return View(model);
             }
 
-            TempData["Sucesso"] = "Personal cadastrado com sucesso!";
+            TempData["Sucesso"] =
+                "Personal cadastrado com sucesso!";
 
             return RedirectToAction(nameof(Index));
         }
@@ -236,7 +238,8 @@ namespace Academia.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Sucesso"] = "Personal atualizado com sucesso!";
+            TempData["Sucesso"] =
+                "Personal atualizado com sucesso!";
 
             return RedirectToAction(nameof(Index));
         }
@@ -259,6 +262,101 @@ namespace Academia.Controllers
             TempData["Sucesso"] = personal.Ativo == true
                 ? "Personal ativado com sucesso!"
                 : "Personal inativado com sucesso!";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Personal/Excluir/5
+        [Authorize(Roles = "Administrador")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            var personal = await _context.Personais
+                .FirstOrDefaultAsync(p => p.PersonalId == id);
+
+            if (personal == null)
+            {
+                TempData["Erro"] = "Personal não encontrado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Verifica se existem vínculos com alunos
+            bool possuiVinculos = await _context.PersonalAlunos
+                .AnyAsync(pa => pa.PersonalId == id);
+
+            // Verifica se existem fichas de treino associadas
+            bool possuiFichas = await _context.FichasTreinos
+                .AnyAsync(f => f.PersonalId == id);
+
+            if (possuiVinculos || possuiFichas)
+            {
+                TempData["Erro"] =
+                    "Não é possível excluir este personal, pois existem vínculos com alunos ou fichas de treino associados a ele.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            string usuarioId = personal.UsuarioId;
+
+            try
+            {
+                // 1. Exclui primeiro o registro da tabela Personais
+                _context.Personais.Remove(personal);
+
+                await _context.SaveChangesAsync();
+
+                // 2. Localiza o usuário correspondente no Identity
+                var usuario = await _userManager
+                    .FindByIdAsync(usuarioId);
+
+                if (usuario != null)
+                {
+                    // 3. Exclui a conta do Identity
+                    var resultado = await _userManager
+                        .DeleteAsync(usuario);
+
+                    if (!resultado.Succeeded)
+                    {
+                        // Tenta restaurar o registro do personal
+                        _context.Entry(personal).State =
+                            EntityState.Added;
+
+                        await _context.SaveChangesAsync();
+
+                        TempData["Erro"] = string.Join(
+                            " | ",
+                            resultado.Errors.Select(e => e.Description));
+
+                        return RedirectToAction(nameof(Index));
+                    }
+                }
+
+                TempData["Sucesso"] =
+                    "Personal excluído com sucesso!";
+            }
+            catch (DbUpdateException)
+            {
+                // Se a exclusão do Identity falhar por uma
+                // restrição de chave estrangeira, tenta restaurar
+                // o registro do personal.
+                if (_context.Entry(personal).State == EntityState.Detached ||
+                    _context.Entry(personal).State == EntityState.Deleted)
+                {
+                    _context.Entry(personal).State =
+                        EntityState.Added;
+
+                    await _context.SaveChangesAsync();
+                }
+
+                TempData["Erro"] =
+                    "Não foi possível excluir o personal. Existem outros registros associados a ele.";
+            }
+            catch (Exception)
+            {
+                TempData["Erro"] =
+                    "Ocorreu um erro inesperado ao excluir o personal.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
