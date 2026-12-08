@@ -1,0 +1,85 @@
+@model IEnumerable<Academia.Models.Exercicio>
+
+@{
+    ViewData["Title"] = "Exercícios";
+
+    bool podeAlterar = User.IsInRole("Administrador")
+                    || User.IsInRole("Personal");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Exercícios</h2>
+
+    @if (podeAlterar)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Cadastrar exercício
+        </a>
+    }
+</div>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Sucesso"]
+    </div>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Erro"]
+    </div>
+}
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Grupo muscular</th>
+            <th>Descrição</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var exercicio in Model)
+        {
+            <tr>
+                <td>@exercicio.Nome</td>
+                <td>@exercicio.GrupoMuscular</td>
+                <td>@exercicio.Descricao</td>
+
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@exercicio.ExercicioId"
+                       class="btn btn-info btn-sm">
+                        Detalhes
+                    </a>
+
+                    @if (podeAlterar)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@exercicio.ExercicioId"
+                           class="btn btn-warning btn-sm">
+                            Editar
+                        </a>
+
+                        <form asp-action="Excluir"
+                              asp-route-id="@exercicio.ExercicioId"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Tem certeza de que deseja excluir este exercício? Esta ação não poderá ser desfeita.');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Excluir
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,399 @@
+
+@model Academia.ViewModels.FichaTreinoViewModel
+
+@{
+    ViewData["Title"] = "Criar Ficha de Treino";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Criar Ficha de Treino</h2>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="card mb-4">
+            <div class="card-header">
+                Dados da ficha
+            </div>
+
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label">
+                        Título da ficha
+                    </label>
+                    <input asp-for="Titulo" class="form-control"
+                           placeholder="Ex.: Hipertrofia - Treino ABC" />
+                    <span asp-validation-for="Titulo"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AlunoId" class="form-label">
+                        Aluno
+                    </label>
+                    <select asp-for="AlunoId"
+                            asp-items="Model.AlunosDisponiveis"
+                            class="form-select">
+                        <option value="">Selecione um aluno</option>
+                    </select>
+                    <span asp-validation-for="AlunoId"
+                          class="text-danger"></span>
+                </div>
+
+                @if (User.IsInRole("Administrador"))
+                {
+                    <div class="mb-3">
+                        <label asp-for="PersonalId" class="form-label">
+                            Personal responsável
+                        </label>
+                        <select asp-for="PersonalId"
+                                asp-items="Model.PersonaisDisponiveis"
+                                class="form-select">
+                            <option value="">Selecione um personal</option>
+                        </select>
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden" asp-for="PersonalId" />
+                    <div class="alert alert-info">
+                        O personal responsável será você.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Dias de treino</h4>
+            <button type="button" id="adicionarDia"
+                    class="btn btn-outline-primary">
+                Adicionar dia
+            </button>
+        </div>
+
+        <div id="diasContainer">
+            @for (int i = 0; i < Model.Dias.Count; i++)
+            {
+                <div class="card mb-4 dia-card">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>Dia de treino</strong>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger remover-dia">
+                            Remover dia
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Nome do dia</label>
+                                <input name="Dias[@i].Nome"
+                                       value="@Model.Dias[i].Nome"
+                                       class="form-control"
+                                       required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Ordem do Treino</label>
+                                <input name="Dias[@i].Ordem"
+                                       type="number"
+                                       class="form-control ordem-dia"
+                                       value="@(i + 1)"
+                                       min="1"
+                                       readonly />
+                                <small class="text-muted">
+                                    Definida automaticamente.
+                                </small>
+                            </div>
+                        </div>
+
+                        <h5>Exercícios</h5>
+
+                        <div class="exercicios-container">
+                            @for (int j = 0; j < Model.Dias[i].Exercicios.Count; j++)
+                            {
+                                <div class="row g-2 mb-3 exercicio-item">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Exercício</label>
+                                        <select name="Dias[@i].Exercicios[@j].ExercicioId"
+                                                class="form-select" required>
+                                            <option value="">Selecione</option>
+                                            @foreach (var exercicio in Model.ExerciciosDisponiveis)
+                                            {
+                                                <option value="@exercicio.Value"
+                                                        selected="@(exercicio.Value == Model.Dias[i].Exercicios[j].ExercicioId.ToString())">
+                                                    @exercicio.Text
+                                                </option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Séries</label>
+                                        <input name="Dias[@i].Exercicios[@j].Series"
+                                               value="@Model.Dias[i].Exercicios[j].Series"
+                                               type="number" min="1"
+                                               class="form-control" required />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Repetições</label>
+                                        <input name="Dias[@i].Exercicios[@j].Repeticoes"
+                                               value="@Model.Dias[i].Exercicios[j].Repeticoes"
+                                               class="form-control" required />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Carga (kg)</label>
+                                        <input name="Dias[@i].Exercicios[@j].CargaKg"
+                                               value="@Model.Dias[i].Exercicios[j].CargaKg"
+                                               type="number" min="0" step="0.5"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Intervalo (s)</label>
+                                        <input name="Dias[@i].Exercicios[@j].IntervaloSegundos"
+                                               value="@Model.Dias[i].Exercicios[j].IntervaloSegundos"
+                                               type="number" min="0"
+                                               class="form-control" />
+                                    </div>
+
+                                    <div class="col-12 text-end">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger remover-exercicio">
+                                            Remover exercício
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-success adicionar-exercicio">
+                            Adicionar exercício
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4 mb-5">
+            <button type="submit" class="btn btn-primary">
+                Salvar ficha
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<template id="diaTemplate">
+    <div class="card mb-4 dia-card">
+        <div class="card-header d-flex justify-content-between">
+            <strong>Dia de treino</strong>
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger remover-dia">
+                Remover dia
+            </button>
+        </div>
+
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <label class="form-label">Nome do dia</label>
+                    <input name="Dias[__i__].Nome"
+                           class="form-control" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Ordem</label>
+                    <input name="Dias[__i__].Ordem"
+                           type="number"
+                           min="1"
+                           value="1"
+                           class="form-control ordem-dia"
+                           readonly />
+                </div>
+            </div>
+
+            <h5>Exercícios</h5>
+            <div class="exercicios-container"></div>
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-success adicionar-exercicio">
+                Adicionar exercício
+            </button>
+        </div>
+    </div>
+</template>
+
+<template id="exercicioTemplate">
+    <div class="row g-2 mb-3 exercicio-item">
+        <div class="col-md-4">
+            <label class="form-label">Exercício</label>
+            <select name="Dias[__i__].Exercicios[__j__].ExercicioId"
+                    class="form-select" required>
+                <option value="">Selecione um exercício</option>
+                @foreach (var exercicio in Model.ExerciciosDisponiveis)
+                {
+                    <option value="@exercicio.Value">@exercicio.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Séries</label>
+            <input name="Dias[__i__].Exercicios[__j__].Series"
+                   type="number" min="1" value="3"
+                   class="form-control" required />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Repetições</label>
+            <input name="Dias[__i__].Exercicios[__j__].Repeticoes"
+                   value="12" class="form-control" required />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Carga (kg)</label>
+            <input name="Dias[__i__].Exercicios[__j__].CargaKg"
+                   type="number" min="0" step="0.5"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Intervalo (s)</label>
+            <input name="Dias[__i__].Exercicios[__j__].IntervaloSegundos"
+                   type="number" min="0" value="60"
+                   class="form-control" />
+        </div>
+
+        <div class="col-12 text-end">
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger remover-exercicio">
+                Remover exercício
+            </button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const diasContainer = document.getElementById("diasContainer");
+        const diaTemplate = document.getElementById("diaTemplate");
+        const exercicioTemplate = document.getElementById("exercicioTemplate");
+
+        let proximoDia = @Model.Dias.Count;
+
+        // Reorganiza a ordem dos dias e os índices dos campos.
+        function reindexarCampos() {
+            const dias = diasContainer.querySelectorAll(".dia-card");
+
+            dias.forEach((dia, i) => {
+
+                // Atualiza a ordem automaticamente.
+                const campoOrdem = dia.querySelector(".ordem-dia");
+
+                if (campoOrdem) {
+                    campoOrdem.value = i + 1;
+                }
+
+                // Atualiza os índices dos campos do dia.
+                dia.querySelectorAll("[name]").forEach(campo => {
+                    campo.name = campo.name.replace(
+                        /Dias\[\d+\]/g,
+                        `Dias[${i}]`
+                    );
+                });
+
+                // Atualiza os índices dos exercícios.
+                const exercicios = dia.querySelectorAll(".exercicio-item");
+
+                exercicios.forEach((exercicio, j) => {
+                    exercicio.querySelectorAll("[name]").forEach(campo => {
+                        campo.name = campo.name.replace(
+                            /Exercicios\[\d+\]/g,
+                            `Exercicios[${j}]`
+                        );
+                    });
+                });
+            });
+        }
+
+        function adicionarExercicio(diaCard, diaIndex) {
+            const container = diaCard.querySelector(".exercicios-container");
+            const exercicioIndex = container.querySelectorAll(".exercicio-item").length;
+
+            const html = exercicioTemplate.innerHTML
+                .replaceAll("__i__", diaIndex)
+                .replaceAll("__j__", exercicioIndex);
+
+            container.insertAdjacentHTML("beforeend", html);
+
+            reindexarCampos();
+        }
+
+        document.getElementById("adicionarDia").addEventListener("click", function () {
+            const html = diaTemplate.innerHTML.replaceAll("__i__", proximoDia);
+
+            diasContainer.insertAdjacentHTML("beforeend", html);
+
+            const cards = diasContainer.querySelectorAll(".dia-card");
+            const novoCard = cards[cards.length - 1];
+
+            adicionarExercicio(novoCard, proximoDia);
+
+            proximoDia++;
+
+            reindexarCampos();
+        });
+
+        diasContainer.addEventListener("click", function (event) {
+
+            const botao = event.target.closest("button");
+
+            if (!botao) return;
+
+            if (botao.classList.contains("adicionar-exercicio")) {
+                const card = botao.closest(".dia-card");
+                const indice = Array.from(diasContainer.children).indexOf(card);
+
+                adicionarExercicio(card, indice);
+            }
+
+            if (botao.classList.contains("remover-dia")) {
+                botao.closest(".dia-card").remove();
+
+                reindexarCampos();
+            }
+
+            if (botao.classList.contains("remover-exercicio")) {
+                botao.closest(".exercicio-item").remove();
+
+                reindexarCampos();
+            }
+        });
+
+        // Garante a ordem e os índices corretos antes de enviar.
+        document.querySelector("form").addEventListener("submit", function () {
+            reindexarCampos();
+        });
+
+        // Corrige também os dias já carregados na página.
+        reindexarCampos();
+    </script>
+}

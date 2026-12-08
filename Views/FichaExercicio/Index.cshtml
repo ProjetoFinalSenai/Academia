@@ -1,0 +1,107 @@
+@model IEnumerable<Academia.Models.FichaExercicio>
+
+@{
+    ViewData["Title"] = "Exercícios do Dia";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Exercícios do Dia</h2>
+            <p class="text-muted mb-0">
+                Dia de treino: @ViewBag.NomeDia
+            </p>
+        </div>
+
+        @if (User.IsInRole("Personal"))
+        {
+            <a asp-action="Create"
+               asp-route-diaTreinoId="@ViewBag.DiaTreinoId"
+               class="btn btn-primary">
+                Adicionar Exercício
+            </a>
+        }
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Nenhum exercício foi cadastrado para este dia de treino.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Exercício</th>
+                        <th>Séries</th>
+                        <th>Repetições</th>
+                        <th>Carga (kg)</th>
+                        <th>Intervalo (segundos)</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Exercicio?.Nome</td>
+                            <td>@item.Series</td>
+                            <td>@item.Repeticoes</td>
+                            <td>@item.CargaKg</td>
+                            <td>@item.IntervaloSegundos</td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.FichaExercicioId"
+                                       class="btn btn-sm btn-info">
+                                        Detalhes
+                                    </a>
+
+                                    @if (User.IsInRole("Personal"))
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.FichaExercicioId"
+                                           class="btn btn-sm btn-warning">
+                                            Editar
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.FichaExercicioId"
+                                           class="btn btn-sm btn-danger">
+                                            Excluir
+                                        </a>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+    <a asp-controller="DiasTreino"
+       asp-action="Index"
+       asp-route-fichaId="@ViewBag.FichaId"
+       class="btn btn-secondary">
+        Voltar para os Dias da Ficha
+    </a>
+
+</div>

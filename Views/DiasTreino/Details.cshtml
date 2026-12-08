@@ -1,0 +1,139 @@
+
+@model Academia.Models.DiasTreino
+
+@{
+    ViewData["Title"] = "Detalhes do Dia de Treino";
+
+    var exercicios = ViewBag.Exercicios as
+        IEnumerable<Academia.Models.FichaExercicio>
+        ?? Enumerable.Empty<Academia.Models.FichaExercicio>();
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>@Model.Nome</h2>
+
+        <p class="text-muted">
+            Ficha: @ViewBag.FichaTitulo
+        </p>
+    </div>
+
+    <div class="card mb-4">
+
+        <div class="card-header">
+            Informações do Dia
+        </div>
+
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-3">
+                    Nome
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Nome
+                </dd>
+
+                <dt class="col-sm-3">
+                    Ordem
+                </dt>
+
+                <dd class="col-sm-9">
+                    @Model.Ordem
+                </dd>
+
+            </dl>
+
+        </div>
+    </div>
+
+    <div class="card">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <strong>Exercícios do Dia</strong>
+        </div>
+
+        <div class="card-body">
+
+            @if (!exercicios.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Nenhum exercício foi adicionado a este dia.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-striped align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Exercício</th>
+                                <th>Séries</th>
+                                <th>Repetições</th>
+                                <th>Carga (kg)</th>
+                                <th>Intervalo (s)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in exercicios)
+                            {
+                                <tr>
+                                    <td>
+                                        @item.Exercicio?.Nome
+                                    </td>
+
+                                    <td>
+                                        @item.Series
+                                    </td>
+
+                                    <td>
+                                        @item.Repeticoes
+                                    </td>
+
+                                    <td>
+                                        @item.CargaKg
+                                    </td>
+
+                                    <td>
+                                        @item.IntervaloSegundos
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div class="mt-4">
+
+        @if (User.IsInRole("Personal"))
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.DiaTreinoId"
+               class="btn btn-warning">
+                Editar Dia
+            </a>
+        }
+
+        <a asp-action="Index"
+           asp-route-fichaId="@ViewBag.FichaId"
+           class="btn btn-secondary">
+            Voltar aos Dias
+        </a>
+
+    </div>
+
+</div>
