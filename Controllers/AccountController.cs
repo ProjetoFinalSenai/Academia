@@ -198,65 +198,6 @@ public class AccountController : Controller
         return View(usuarios);
     }
 
-    // ABRIR FORMULÁRIO DE REDEFINIÇÃO
-    [Authorize(Roles = "Administrador")]
-    [HttpGet]
-    public async Task<IActionResult> RedefinirSenha(string id)
-    {
-        if (string.IsNullOrWhiteSpace(id))
-            return NotFound();
-
-        var usuario = await _userManager.FindByIdAsync(id);
-
-        if (usuario == null)
-            return NotFound();
-
-        var model = new RedefinirSenhaViewModel
-        {
-            UsuarioId = usuario.Id,
-            Email = usuario.Email
-        };
-
-        return View(model);
-    }
-
-    // REDEFINIR SENHA
-    [Authorize(Roles = "Administrador")]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RedefinirSenha(
-        RedefinirSenhaViewModel model)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        var usuario = await _userManager.FindByIdAsync(model.UsuarioId);
-
-        if (usuario == null)
-            return NotFound();
-
-        var token = await _userManager.GeneratePasswordResetTokenAsync(usuario);
-
-        var resultado = await _userManager.ResetPasswordAsync(
-            usuario,
-            token,
-            model.NovaSenha
-        );
-
-        if (resultado.Succeeded)
-        {
-            TempData["Sucesso"] = $"Senha de {usuario.Email} redefinida com sucesso!";
-            return RedirectToAction(nameof(Usuarios));
-        }
-
-        foreach (var erro in resultado.Errors)
-            ModelState.AddModelError("", erro.Description);
-
-        model.Email = usuario.Email;
-
-        return View(model);
-    }
-
     // ABRIR A TELA DE ALTERAÇÃO
     [Authorize]
     [HttpGet]

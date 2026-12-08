@@ -1,0 +1,114 @@
+
+@model Academia.Models.FichasTreino
+
+@{
+    ViewData["Title"] = "Detalhes da Ficha";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>@Model.Titulo</h2>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Voltar
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p>
+                <strong>Aluno:</strong>
+                @Model.Aluno?.Nome
+            </p>
+
+            <p>
+                <strong>Personal responsável:</strong>
+                @Model.Personal?.Nome
+            </p>
+
+            <p>
+                <strong>Data de criação:</strong>
+                @Model.DataCriacao?.ToString("dd/MM/yyyy")
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                @if (Model.Ativa == true)
+                {
+                    <span class="badge bg-success">Ativa</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inativa</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    <h4 class="mb-3">Programação de treinos</h4>
+
+    @if (Model.DiasTreinos == null || !Model.DiasTreinos.Any())
+    {
+        <div class="alert alert-info">
+            Esta ficha não possui dias de treino cadastrados.
+        </div>
+    }
+    else
+    {
+        @foreach (var dia in Model.DiasTreinos.OrderBy(d => d.Ordem))
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        @dia.Nome
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    @if (dia.FichaExercicios == null ||
+                         !dia.FichaExercicios.Any())
+                    {
+                        <p>Nenhum exercício cadastrado neste dia.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Exercício</th>
+                                        <th>Séries</th>
+                                        <th>Repetições</th>
+                                        <th>Carga</th>
+                                        <th>Intervalo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in dia.FichaExercicios)
+                                    {
+                                        <tr>
+                                            <td>@item.Exercicio?.Nome</td>
+                                            <td>@item.Series</td>
+                                            <td>@item.Repeticoes</td>
+                                            <td>
+                                                @(item.CargaKg.HasValue
+                                                    ? item.CargaKg.Value + " kg"
+                                                    : "Não informada")
+                                            </td>
+                                            <td>
+                                                @(item.IntervaloSegundos.HasValue
+                                                    ? item.IntervaloSegundos.Value + " s"
+                                                    : "Não informado")
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

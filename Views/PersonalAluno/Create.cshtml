@@ -1,0 +1,129 @@
+
+@model Academia.ViewModels.PersonalAlunoViewModel
+
+@{
+    ViewData["Title"] = "Vincular Aluno";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>Vincular aluno</h2>
+        <p class="text-muted">
+            Associe um aluno a um personal.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-7">
+
+                    <form asp-controller="PersonalAluno"
+                          asp-action="Create"
+                          method="post">
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3">
+                        </div>
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <div class="mb-3">
+
+                                <label asp-for="PersonalId"
+                                       class="form-label">
+                                    Personal
+                                </label>
+
+                                <select asp-for="PersonalId"
+                                        asp-items="Model.PersonaisDisponiveis"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Selecione um personal
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="PersonalId"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+
+                                <label class="form-label">
+                                    Personal
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="@Model.NomePersonal"
+                                       readonly />
+
+                                <input type="hidden"
+                                       asp-for="PersonalId" />
+
+                            </div>
+                        }
+
+                        <div class="mb-3">
+
+                            <label asp-for="AlunoId"
+                                   class="form-label">
+                                Aluno
+                            </label>
+
+                            <select asp-for="AlunoId"
+                                    asp-items="Model.AlunosDisponiveis"
+                                    class="form-select">
+
+                                <option value="">
+                                    Selecione um aluno
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="AlunoId"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Vincular aluno
+                            </button>
+
+                            <a asp-controller="PersonalAluno"
+                               asp-action="Index"
+                               class="btn btn-secondary">
+                                Voltar
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
