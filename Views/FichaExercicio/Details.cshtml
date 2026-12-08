@@ -1,0 +1,65 @@
+@model Academia.Models.FichaExercicio
+
+@{
+    ViewData["Title"] = "Detalhes do Exercício";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Detalhes do Exercício</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Exercício</dt>
+                <dd class="col-sm-8">
+                    @Model.Exercicio?.Nome
+                </dd>
+
+                <dt class="col-sm-4">Séries</dt>
+                <dd class="col-sm-8">
+                    @Model.Series
+                </dd>
+
+                <dt class="col-sm-4">Repetições</dt>
+                <dd class="col-sm-8">
+                    @Model.Repeticoes
+                </dd>
+
+                <dt class="col-sm-4">Carga (kg)</dt>
+                <dd class="col-sm-8">
+                    @Model.CargaKg
+                </dd>
+
+                <dt class="col-sm-4">Intervalo (segundos)</dt>
+                <dd class="col-sm-8">
+                    @Model.IntervaloSegundos
+                </dd>
+
+            </dl>
+
+            <div class="d-flex gap-2">
+
+                @if (User.IsInRole("Personal"))
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.FichaExercicioId"
+                       class="btn btn-warning">
+                        Editar
+                    </a>
+                }
+
+                <a asp-action="Index"
+                   asp-route-diaTreinoId="@Model.DiaTreinoId"
+                   class="btn btn-secondary">
+                    Voltar
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
