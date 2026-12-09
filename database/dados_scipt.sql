@@ -1,4 +1,4 @@
-```sql
+
 USE AcademiaDB;
 GO
 
@@ -95,4 +95,3 @@ SELECT * FROM Exercicios
 ORDER BY GrupoMuscular, Nome;
 
 GO
-```
