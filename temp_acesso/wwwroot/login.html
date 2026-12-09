@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | DragonFit</title><link rel="stylesheet" href="css/gym.css"><link rel="stylesheet" href="css/painel.css"></head>
+<body><main class="login"><form id="f">
+<a class="logo" href="index.html">DragonFit</a>
+<h1 style="font-size:1.8rem;font-weight:900;margin-top:12px">Entrar</h1>
+<label for="em">E-mail</label><input id="em" type="email" required autocomplete="username">
+<label for="se">Senha</label><input id="se" type="password" required autocomplete="current-password">
+<p class="erro" id="err" role="alert"></p>
+<button class="btn" style="width:100%;margin-top:16px">Entrar</button>
+<div class="dica"><b>Acesso de teste</b><br>Aluno: aluno@teste.com<br>Professor: professor@teste.com<br>Senha: 123456<br>
+<button type="button" class="btn alt" data-u="aluno@teste.com">Preencher aluno</button><button type="button" class="btn alt" data-u="professor@teste.com">Preencher professor</button></div>
+</form></main>
+<script src="js/app.js"></script>
+<script>
+document.getElementById('f').onsubmit=ev=>{ev.preventDefault();
+  const u=USERS.find(x=>x.email===em.value.trim().toLowerCase()&&x.senha===se.value);
+  if(!u){err.textContent='E-mail ou senha incorretos. Confira os dados e tente de novo.';return}
+  try{sessionStorage.setItem('sessao',JSON.stringify(u))}catch(e){}
+  location.href=u.papel==='aluno'?'aluno.html':'professor.html'};
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{em.value=b.dataset.u;se.value='123456'});
+</script></body></html>

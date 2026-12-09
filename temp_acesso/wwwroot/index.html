@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DragonFit | Academia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/gym.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#topo">DragonFit</a>
+    <nav aria-label="Principal">
+      <a href="#planos">Planos</a>
+      <a href="#cronograma">Cronograma</a>
+      <a href="#modalidades">Modalidades</a>
+      <a href="#unidades">Unidades</a>
+      <a href="login.html">Já sou aluno</a>
+      <a class="btn" href="#aula">Aula experimental</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Treino sem <span>enrolação.</span></h1>
+        <p class="lead">Preço na tela, sem taxa de matrícula e cancelamento pelo próprio site. Escolha o plano, veja a unidade menos cheia e comece hoje.</p>
+        <div class="actions">
+          <a class="btn" href="#planos">Ver planos</a>
+          <a class="btn alt" href="#aula">Agendar aula experimental</a>
+        </div>
+      </div>
+      <aside class="live" aria-label="Lotação das unidades">
+        <h2><span class="dot"></span>Lotação agora</h2>
+        <small>Dados de exemplo. Depois ligamos ao back-end.</small>
+        <div id="lotacao"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="wrap">
+      <h2 class="title">Escolha seu plano</h2>
+      <p class="sub">Todos incluem ficha de treino com personal e acesso à área de musculação.</p>
+      <div class="plans" id="plans"></div>
+      <p class="note">Duração e condições de cancelamento seguem o contrato de cada plano.</p>
+    </div>
+  </section>
+
+  <section id="cronograma">
+    <div class="wrap">
+      <h2 class="title">Cronograma de aulas</h2>
+      <p class="sub">Escolha o dia, filtre por modalidade ou unidade e reserve sua vaga.</p>
+      <div class="tabs" id="dias" role="tablist" aria-label="Dia da semana"></div>
+      <div class="filtros">
+        <select id="fMod" aria-label="Modalidade"></select>
+        <select id="fUni" aria-label="Unidade"></select>
+      </div>
+      <div id="aulas" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="modalidades">
+    <div class="wrap">
+      <h2 class="title">Modalidades</h2>
+      <p class="sub">Aulas coletivas para quem treina melhor em grupo.</p>
+      <div class="mods">
+        <div class="mod"><b>Musculação</b><span>Livre, com ficha individual</span></div>
+        <div class="mod"><b>Funcional</b><span>Circuito de 45 minutos</span></div>
+        <div class="mod"><b>Spinning</b><span>Aulas de manhã e à noite</span></div>
+        <div class="mod"><b>Cross</b><span>Treino de força e condicionamento</span></div>
+        <div class="mod"><b>Yoga</b><span>Mobilidade e respiração</span></div>
+        <div class="mod"><b>Dança</b><span>Ritmos e cardio</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="unidades">
+    <div class="wrap">
+      <h2 class="title">Unidades</h2>
+      <p class="sub">Endereços e horários de exemplo. Troque pelos dados reais.</p>
+      <div class="units">
+        <div class="card"><h3>Centro</h3><p>Rua da Praça, 100<br>Seg a sex 5h–23h · Sáb 8h–14h</p></div>
+        <div class="card"><h3>Jardins</h3><p>Av. Beira Mar, 850<br>Seg a sex 5h–23h · Sáb 8h–14h</p></div>
+        <div class="card"><h3>Farolândia</h3><p>Av. Tancredo Neves, 2300<br>Todos os dias 24h</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta" id="aula">
+    <div class="in">
+      <h2>Sua primeira aula é por nossa conta.</h2>
+      <a class="btn" href="mailto:contato@exemplo.com">Agendar aula experimental</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 DragonFit. Projeto em desenvolvimento.</div>
+</footer>
+
+<script src="js/gym.js" defer></script>
+</body>
+</html>
