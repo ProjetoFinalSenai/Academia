@@ -1,0 +1,62 @@
+﻿th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    color: #333;
+    background-color: #f9f9f9;
+}
+.plano-page {
+    width: 100%;
+}
+
+.plano-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+.plano-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+    .plano-card h3 {
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+.plano-valor {
+    margin: 12px 0;
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+.plano-duracao {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.plano-form {
+    max-width: 750px;
+}
+
+.plano-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+@media (min-width: 576px) {
+    .plano-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    .plano-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

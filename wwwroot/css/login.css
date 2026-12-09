@@ -1,0 +1,150 @@
+
+/* PÁGINA DE AUTENTICAÇÃO */
+
+.login,
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: var(--bg);
+}
+
+    /* CARTÃO */
+
+    .login form,
+    .auth-card {
+        width: 100%;
+        max-width: 390px;
+        padding: 24px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    }
+
+/* MARCA */
+
+.auth-logo,
+.login-logo {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+/* TÍTULO */
+
+.auth-title,
+.login h2 {
+    font-size: 1.65rem;
+    font-weight: 900;
+    margin: 0 0 14px;
+}
+
+/* CAMPOS */
+
+.auth-card .form-group {
+    margin-bottom: 12px;
+}
+
+.auth-card label {
+    margin-bottom: 5px;
+    font-size: .85rem;
+}
+
+.auth-card input {
+    min-height: 42px;
+    background: var(--surface-light);
+}
+
+    /* BOTÃO PRINCIPAL */
+
+    .auth-card button[type="submit"],
+    .auth-card input[type="submit"],
+    .login button[type="submit"],
+    .login input[type="submit"] {
+        width: 100%;
+        min-height: 43px;
+        margin-top: 10px;
+        background: var(--accent);
+        border: 1px solid var(--border-dark);
+        border-radius: 999px;
+        color: #292015;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .auth-card button[type="submit"]:hover,
+        .login button[type="submit"]:hover {
+            background: var(--accent-hover);
+        }
+
+/* LINKS E MENSAGENS */
+
+.auth-links,
+.dica {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: .82rem;
+}
+
+.auth-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .auth-links a,
+    .dica a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+.erro,
+.auth-error {
+    margin-top: 10px;
+    color: var(--danger);
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.auth-card .validation-summary-errors {
+    margin-bottom: 12px;
+}
+
+/* ACESSOS DE TESTE */
+
+.dica {
+    color: var(--muted);
+}
+
+    .dica .btn {
+        margin: 7px 5px 0 0;
+        padding: 7px 12px;
+        font-size: .78rem;
+        background: transparent;
+        border: 1px solid var(--border-dark);
+        color: var(--text);
+    }
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 400px) {
+    .login,
+    .auth-page {
+        padding: 12px;
+    }
+
+        .login form,
+        .auth-card {
+            padding: 20px;
+        }
+}
+
+@media (min-width: 768px) {
+    .login form,
+    .auth-card {
+        padding: 28px;
+    }
+}

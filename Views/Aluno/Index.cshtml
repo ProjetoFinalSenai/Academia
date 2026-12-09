@@ -1,86 +1,117 @@
 @model IEnumerable<Academia.Models.Aluno>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Alunos";
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                Nome
-            </th>
-            <th>
-                CPF
-            </th>
-            <th>
-                Telefone
-            </th>
-            <th>
-                Id Plano
-            </th>
-            <th>
-                Data da Matrícula
-            </th>
-            <th>
-                Status
-            </th>
-            <th>
-                Fichas de Treino
-            </th>
-            <th>
-                Personal
-            </th>
-            <th>
-                Plano
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Nome)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Cpf)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Telefone)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.PlanoId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DataMatricula)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Ativo)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.FichasTreinos)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.PersonalAlunos)
-            </td>
-            <td>
-                    @foreach (var aluno in Model)
-                    {
-                        <p>@aluno.Plano?.Nome</p>
-                    }
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.AlunoId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.AlunoId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.AlunoId">Delete</a>
-            </td>
-        </tr>
+@section Styles {
+    <link rel="stylesheet" href="~/css/aluno.css" asp-append-version="true" />
 }
-    </tbody>
-</table>
+
+<div class="page-content aluno-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Gerenciamento de Alunos</h1>
+            <p class="sub">Consulte e gerencie os alunos cadastrados.</p>
+        </div>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Sucesso"]
+        </div>
+    }
+
+    <div class="data-card">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="card-title mb-0">Alunos cadastrados</h2>
+            <span class="badge badge-warning">
+                @Model.Count() alunos
+            </span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="text-muted">
+                Nenhum aluno cadastrado.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Telefone</th>
+                            <th>Plano</th>
+                            <th>Matrícula</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Nome</td>
+                                <td>@item.Cpf</td>
+                                <td>@item.Telefone</td>
+                                <td>@(item.Plano?.Nome ?? "-")</td>
+                                <td>@item.DataMatricula?.ToString("dd/MM/yyyy")</td>
+
+                                <td>
+                                    @if (item.Ativo == true)
+                                    {
+                                        <span class="badge badge-success">
+                                            Ativo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">
+                                            Inativo
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="action-buttons">
+
+                                        <a asp-controller="Aluno"
+                                           asp-action="Details"
+                                           asp-route-id="@item.AlunoId"
+                                           class="btn btn-secondary">
+                                            Detalhes
+                                        </a>
+
+                                        <a asp-controller="Aluno"
+                                           asp-action="Edit"
+                                           asp-route-id="@item.AlunoId"
+                                           class="btn btn-primary">
+                                            Editar
+                                        </a>
+
+                                        <a asp-controller="Aluno"
+                                           asp-action="Delete"
+                                           asp-route-id="@item.AlunoId"
+                                           class="btn btn-danger">
+                                            Excluir
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
