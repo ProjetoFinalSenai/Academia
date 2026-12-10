@@ -3,6 +3,9 @@
 @{
     ViewData["Title"] = "Cadastrar Plano";
 }
+@section Styles {
+    <link rel="stylesheet" href="~/css/planos.css" asp-append-version="true" />
+}
 
 <div class="container mt-4">
 
@@ -60,12 +63,21 @@
                           class="text-danger"></span>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input asp-for="Ativo" class="form-check-input" />
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input type="checkbox"
+                               id="Ativo"
+                               name="Ativo"
+                               value="true"
+                               class="form-check-input"
+                               checked="@(Model?.Ativo == true)" />
 
-                    <label asp-for="Ativo" class="form-check-label">
-                        Plano ativo
-                    </label>
+                        <input type="hidden" name="Ativo" value="false" />
+
+                        <label for="Ativo" class="form-check-label">
+                            Plano ativo
+                        </label>
+                    </div>
                 </div>
 
                 <div class="mt-4">

@@ -5,6 +5,10 @@
     ViewData["Title"] = "Dias de Treino";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/dias-treino.css" asp-append-version="true" />
+}
+
 <div class="container mt-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -115,8 +119,8 @@
                             {
                                 <tr>
 
-                                    <td>
-                                        <span class="badge bg-primary">
+                                    <td class="text-center">
+                                        <span class="ordem-badge">
                                             @dia.Ordem
                                         </span>
                                     </td>
