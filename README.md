@@ -20,16 +20,22 @@ O sistema permite que personais gerenciem as fichas de treino de seus alunos, or
 
 ### Tela inicial
 
+<img width="1918" height="967" alt="Screenshot 2026-12-10 201517" src="https://github.com/user-attachments/assets/37bb04a3-0704-4535-8433-8b758b5e911d" />
+
 
 ### Gerenciamento de alunos
 
+<img width="1920" height="974" alt="Screenshot 2026-12-10 201622" src="https://github.com/user-attachments/assets/8ed9547d-e2f1-4ff6-b425-372b83f88392" />
 
 
 ### Fichas de treino
 
+<img width="1916" height="966" alt="Screenshot 2026-12-10 201047" src="https://github.com/user-attachments/assets/6efe5bda-a61b-4b1c-a237-2b243f3657e9" />
+
 
 ### Detalhes da ficha de treino
 
+<img width="1920" height="970" alt="details" src="https://github.com/user-attachments/assets/a59ed9fb-d19c-450a-b51b-4f151e4ac90e" />
 
 
 # Tecnologias utilizadas
