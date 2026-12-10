@@ -1,10 +1,12 @@
 ﻿@{
     ViewData["Title"] = "Login";
 }
-
-<h2>Entrar</h2>
+@section Styles {
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+}
 
 <form asp-controller="Account" asp-action="Login" method="post">
+    <h2>Entrar</h2>
 
     <div asp-validation-summary="ModelOnly"
          class="text-danger"></div>

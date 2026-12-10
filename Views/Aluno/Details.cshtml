@@ -1,87 +1,100 @@
+
 @model Academia.Models.Aluno
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalhes do Aluno";
 }
 
-<h1>Details</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/aluno.css" asp-append-version="true" />
+}
 
-<div>
-    <h4>Aluno</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UsuarioId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UsuarioId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nome)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nome)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Cpf)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Cpf)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Telefone)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Telefone)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PlanoId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PlanoId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DataMatricula)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DataMatricula)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Ativo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Ativo)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FichasTreinos)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FichasTreinos)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PersonalAlunos)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PersonalAlunos)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Plano)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Plano)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.AlunoId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+<div class="page-content aluno-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Detalhes do Aluno</h1>
+            <p class="sub">Informações cadastrais do aluno.</p>
+        </div>
+    </div>
+
+    <div class="form-card aluno-form">
+
+        <h2 class="card-title">@Model.Nome</h2>
+
+        <div class="aluno-profile">
+
+            <div class="aluno-profile-item">
+                <span>Nome completo</span>
+                <strong>@Model.Nome</strong>
+            </div>
+
+            <div class="aluno-profile-item">
+                <span>CPF</span>
+                <strong>@Model.Cpf</strong>
+            </div>
+
+            <div class="aluno-profile-item">
+                <span>Telefone</span>
+                <strong>@Model.Telefone</strong>
+            </div>
+
+            <div class="aluno-profile-item">
+                <span>Plano</span>
+                <strong>@(Model.Plano?.Nome ?? "-")</strong>
+            </div>
+
+            <div class="aluno-profile-item">
+                <span>Data de matrícula</span>
+                <strong>@Model.DataMatricula?.ToString("dd/MM/yyyy")</strong>
+            </div>
+
+            <div class="aluno-profile-item">
+                <span>Status</span>
+
+                @if (Model.Ativo == true)
+                {
+                    <strong class="text-success">Ativo</strong>
+                }
+                else
+                {
+                    <strong class="text-danger">Inativo</strong>
+                }
+            </div>
+
+        </div>
+
+        <div class="aluno-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.AlunoId"
+               class="btn btn-primary">
+                Editar aluno
+            </a>
+
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-action="Delete"
+                   asp-route-id="@Model.AlunoId"
+                   class="btn btn-danger">
+                    Excluir aluno
+                </a>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Voltar
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+                    Voltar
+                </a>
+            }
+
+        </div>
+
+    </div>
 </div>

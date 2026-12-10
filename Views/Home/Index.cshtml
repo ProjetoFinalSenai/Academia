@@ -1,8 +1,88 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@{
+    ViewData["Title"] = "Início";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<main class="home-page">
+
+    <!-- Banner principal -->
+    <section class="home-hero">
+        <div class="home-hero-content">
+            <span class="home-eyebrow">SUA EVOLUÇÃO COMEÇA AQUI</span>
+
+            <h1>
+                Treine hoje.
+                <span>Supere seus limites.</span>
+            </h1>
+
+            <p>
+                Seu objetivo, seu ritmo, sua conquista.
+            </p>
+        </div>
+    </section>
+
+    <!-- Planos -->
+    <section class="home-plans">
+        <div class="home-section-heading">
+            <span class="home-eyebrow">NOSSOS PLANOS</span>
+            <h2>Escolha como evoluir.</h2>
+        </div>
+
+        <div class="home-plans-grid">
+
+            <article class="home-plan-card">
+                <span class="plan-label">FLEXIBILIDADE</span>
+                <h3>Mensal</h3>
+                <p>Liberdade para começar.</p>
+            </article>
+
+            <article class="home-plan-card home-plan-featured">
+                <span class="plan-label">CONSISTÊNCIA</span>
+                <h3>Semestral</h3>
+                <p>Seis meses de evolução.</p>
+            </article>
+
+            <article class="home-plan-card">
+                <span class="plan-label">COMPROMISSO</span>
+                <h3>Anual</h3>
+                <p>Um ano de conquistas.</p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Diferenciais -->
+    <section class="home-differentials">
+        <div class="home-section-heading">
+            <span class="home-eyebrow">NOSSO DIFERENCIAL</span>
+            <h2>Mais que treinar. Evoluir.</h2>
+        </div>
+
+        <div class="home-differentials-grid">
+            <article class="home-differential">
+                <i class="bi bi-person-check"></i>
+                <h3>Acompanhamento</h3>
+            </article>
+
+            <article class="home-differential">
+                <i class="bi bi-calendar-check"></i>
+                <h3>Organização</h3>
+            </article>
+
+            <article class="home-differential">
+                <i class="bi bi-graph-up-arrow"></i>
+                <h3>Evolução</h3>
+            </article>
+        </div>
+    </section>
+
+    <!-- Frase final -->
+    <section class="home-final">
+        <h2>Seu esforço. Sua evolução. Sua conquista.</h2>
+    </section>
+
+</main>

@@ -3,357 +3,333 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-
 using Academia.Models;
 using Academia.Data;
 using Academia.ViewModels;
 
-[Authorize]
-public class AlunoController : Controller
+namespace Academia.Controllers
 {
-    private readonly AcademiaContext _context;
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
-
-    public AlunoController(
-        AcademiaContext context,
-        UserManager<IdentityUser> userManager,
-        SignInManager<IdentityUser> signInManager)
+    [Authorize]
+    public class AlunoController : Controller
     {
-        _context = context;
-        _userManager = userManager;
-        _signInManager = signInManager;
-    }
+        private readonly AcademiaContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly SignInManager<IdentityUser> _signInManager;
 
-    // GET: Aluno/Index
-    [Authorize(Roles = "Administrador")]
-    public async Task<IActionResult> Index()
-    {
-        var alunos = await _context.Alunos
-            .Include(a => a.Plano)
-            .ToListAsync();
-
-        return View(alunos);
-    }
-
-    // GET: Aluno/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null)
-            return NotFound();
-
-        var usuarioId = _userManager.GetUserId(User);
-
-        var aluno = await _context.Alunos
-            .FirstOrDefaultAsync(a =>
-                a.AlunoId == id &&
-                a.UsuarioId == usuarioId);
-
-        if (aluno == null)
-            return NotFound();
-
-        return View(aluno);
-    }
-
-    // GET: Aluno/Create
-    [AllowAnonymous]
-    [HttpGet]
-    public async Task<IActionResult> Create()
-    {
-        if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(Index));
-
-        await CarregarPlanos();
-
-        return View();
-    }
-
-    // POST: Aluno/Create
-    [AllowAnonymous]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        CadastroAlunoViewModel model)
-    {
-        if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(Index));
-
-        if (!ModelState.IsValid)
+        public AlunoController(
+            AcademiaContext context,
+            UserManager<IdentityUser> userManager,
+            SignInManager<IdentityUser> signInManager)
         {
-            await CarregarPlanos();
-            return View(model);
+            _context = context;
+            _userManager = userManager;
+            _signInManager = signInManager;
         }
 
-        // Verifica CPF duplicado
-        bool cpfExiste = await _context.Alunos
-            .AnyAsync(a => a.Cpf == model.Cpf);
-
-        if (cpfExiste)
+        [Authorize(Roles = "Administrador")]
+        public async Task<IActionResult> Index()
         {
-            ModelState.AddModelError(
-                nameof(model.Cpf),
-                "Este CPF já está cadastrado."
-            );
+            var alunos = await _context.Alunos
+                .Include(a => a.Plano)
+                .ToListAsync();
 
-            await CarregarPlanos();
-            return View(model);
+            return View(alunos);
         }
 
-        // Verifica e-mail duplicado
-        var emailExiste = await _userManager
-            .FindByEmailAsync(model.Email);
-
-        if (emailExiste != null)
+        public async Task<IActionResult> Details(int? id)
         {
-            ModelState.AddModelError(
-                nameof(model.Email),
-                "Este e-mail já está cadastrado."
-            );
+            if (id == null)
+                return NotFound();
 
-            await CarregarPlanos();
-            return View(model);
-        }
+            var consulta = _context.Alunos
+                .Include(a => a.Plano)
+                .AsQueryable();
 
-        // Verifica se o plano existe e está ativo
-        bool planoExiste = await _context.Planos
-            .AnyAsync(p =>
-                p.PlanoId == model.PlanoId &&
-                p.Ativo == true);
-
-        if (!planoExiste)
-        {
-            ModelState.AddModelError(
-                nameof(model.PlanoId),
-                "Selecione um plano válido."
-            );
-
-            await CarregarPlanos();
-            return View(model);
-        }
-
-        // Cria o usuário no Identity
-        var usuario = new IdentityUser
-        {
-            UserName = model.Email,
-            Email = model.Email
-        };
-
-        var resultado = await _userManager.CreateAsync(
-            usuario,
-            model.Senha
-        );
-
-        if (!resultado.Succeeded)
-        {
-            foreach (var erro in resultado.Errors)
+            if (!User.IsInRole("Administrador"))
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    erro.Description
-                );
+                var usuarioId = _userManager.GetUserId(User);
+                consulta = consulta.Where(a => a.UsuarioId == usuarioId);
             }
 
-            await CarregarPlanos();
-            return View(model);
+            var aluno = await consulta
+                .FirstOrDefaultAsync(a => a.AlunoId == id);
+
+            if (aluno == null)
+                return NotFound();
+
+            return View(aluno);
         }
 
-        try
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Create()
         {
-            // Cria o registro do aluno
-            var aluno = new Aluno
+            await CarregarPlanos();
+            return View();
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CadastroAlunoViewModel model)
+        {
+            if (!ModelState.IsValid)
             {
-                UsuarioId = usuario.Id,
-                Nome = model.Nome,
-                Cpf = model.Cpf,
-                Telefone = model.Telefone,
-                PlanoId = model.PlanoId,
-                DataMatricula = DateOnly.FromDateTime(
-                    DateTime.Today
-                ),
-                Ativo = true
+                await CarregarPlanos();
+                return View(model);
+            }
+
+            bool cpfExiste = await _context.Alunos
+                .AnyAsync(a => a.Cpf == model.Cpf);
+
+            if (cpfExiste)
+            {
+                ModelState.AddModelError("Cpf", "Este CPF já está cadastrado.");
+                await CarregarPlanos();
+                return View(model);
+            }
+
+            bool emailExiste = await _userManager
+                .FindByEmailAsync(model.Email) != null;
+
+            if (emailExiste)
+            {
+                ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
+                await CarregarPlanos();
+                return View(model);
+            }
+
+            bool planoExiste = await _context.Planos.AnyAsync(p =>
+                p.PlanoId == model.PlanoId && p.Ativo == true);
+
+            if (!planoExiste)
+            {
+                ModelState.AddModelError("PlanoId", "Selecione um plano válido.");
+                await CarregarPlanos();
+                return View(model);
+            }
+
+            var usuario = new IdentityUser
+            {
+                UserName = model.Email,
+                Email = model.Email
             };
 
-            _context.Alunos.Add(aluno);
+            var resultado = await _userManager.CreateAsync(usuario, model.Senha);
 
-            await _context.SaveChangesAsync();
-
-            // Adiciona o aluno à Role Aluno
-            var resultadoRole = await _userManager
-                .AddToRoleAsync(usuario, "Aluno");
-
-            if (!resultadoRole.Succeeded)
+            if (!resultado.Succeeded)
             {
-                throw new Exception(
-                    "Não foi possível atribuir o perfil Aluno."
-                );
+                foreach (var erro in resultado.Errors)
+                    ModelState.AddModelError(string.Empty, erro.Description);
+
+                await CarregarPlanos();
+                return View(model);
             }
 
-            // Realiza o login automaticamente
-            await _signInManager.SignInAsync(
-                usuario,
-                isPersistent: false
-            );
-
-            return RedirectToAction("Index", "Home");
-        }
-        catch
-        {
-            // Remove o registro do aluno, caso tenha sido salvo
-            var alunoCriado = await _context.Alunos
-                .FirstOrDefaultAsync(a => a.UsuarioId == usuario.Id);
-
-            if (alunoCriado != null)
+            try
             {
-                _context.Alunos.Remove(alunoCriado);
+                var aluno = new Aluno
+                {
+                    UsuarioId = usuario.Id,
+                    Nome = model.Nome,
+                    Cpf = model.Cpf,
+                    Telefone = model.Telefone,
+                    PlanoId = model.PlanoId,
+                    DataMatricula = DateOnly.FromDateTime(DateTime.Today),
+                    Ativo = true
+                };
+
+                _context.Alunos.Add(aluno);
                 await _context.SaveChangesAsync();
+
+                var resultadoPapel = await _userManager.AddToRoleAsync(usuario, "Aluno");
+
+                if (!resultadoPapel.Succeeded)
+                {
+                    foreach (var erro in resultadoPapel.Errors)
+                        ModelState.AddModelError(string.Empty, erro.Description);
+
+                    _context.Alunos.Remove(aluno);
+                    await _context.SaveChangesAsync();
+
+                    await _userManager.DeleteAsync(usuario);
+
+                    await CarregarPlanos();
+                    return View(model);
+                }
+
+                await _signInManager.SignInAsync(usuario, isPersistent: false);
+
+                return RedirectToAction("Index", "Home");
+            }
+            catch
+            {
+                var alunoCriado = await _context.Alunos
+                    .FirstOrDefaultAsync(a => a.UsuarioId == usuario.Id);
+
+                if (alunoCriado != null)
+                {
+                    _context.Alunos.Remove(alunoCriado);
+                    await _context.SaveChangesAsync();
+                }
+
+                await _userManager.DeleteAsync(usuario);
+
+                ModelState.AddModelError(string.Empty,
+                    "Ocorreu um erro ao cadastrar o aluno.");
+
+                await CarregarPlanos();
+                return View(model);
+            }
+        }
+
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var consulta = _context.Alunos.AsQueryable();
+
+            if (!User.IsInRole("Administrador"))
+            {
+                var usuarioId = _userManager.GetUserId(User);
+                consulta = consulta.Where(a => a.UsuarioId == usuarioId);
             }
 
-            // Remove a conta do Identity
-            await _userManager.DeleteAsync(usuario);
+            var aluno = await consulta
+                .FirstOrDefaultAsync(a => a.AlunoId == id);
 
-            ModelState.AddModelError(
-                string.Empty,
-                "Não foi possível concluir o cadastro. Tente novamente."
-            );
+            if (aluno == null)
+                return NotFound();
 
             await CarregarPlanos();
-            return View(model);
+
+            return View(aluno);
         }
-    }
 
-    // GET: Aluno/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-            return NotFound();
 
-        var usuarioId = _userManager.GetUserId(User);
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("AlunoId,Nome,Cpf,Telefone,PlanoId")] Aluno aluno)
+        {
+            if (id != aluno.AlunoId)
+                return NotFound();
 
-        var aluno = await _context.Alunos
-            .FirstOrDefaultAsync(a =>
-                a.AlunoId == id &&
-                a.UsuarioId == usuarioId);
+            var consulta = _context.Alunos.AsQueryable();
 
-        if (aluno == null)
-            return NotFound();
+            if (!User.IsInRole("Administrador"))
+            {
+                var usuarioId = _userManager.GetUserId(User);
+                consulta = consulta.Where(a => a.UsuarioId == usuarioId);
+            }
 
-        return View(aluno);
-    }
+            var alunoBanco = await consulta
+                .FirstOrDefaultAsync(a => a.AlunoId == id);
 
-    // POST: Aluno/Edit/5
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        int id,
-        [Bind("AlunoId,Nome,Cpf,Telefone,PlanoId")]
-        Aluno aluno)
-    {
-        var usuarioId = _userManager.GetUserId(User);
+            if (alunoBanco == null)
+                return NotFound();
 
-        if (id != aluno.AlunoId)
-            return NotFound();
+            // Remove da validação propriedades que não são enviadas pelo formulário.
+            ModelState.Remove(nameof(Aluno.UsuarioId));
+            ModelState.Remove(nameof(Aluno.Plano));
 
-        var alunoBanco = await _context.Alunos
-            .FirstOrDefaultAsync(a =>
-                a.AlunoId == id &&
-                a.UsuarioId == usuarioId);
+            if (!ModelState.IsValid)
+            {
+                await CarregarPlanos();
+                return View(aluno);
+            }
 
-        if (alunoBanco == null)
-            return NotFound();
-
-        // Preserva os dados que o usuário não pode alterar
-        if (!ModelState.IsValid)
-            return View(alunoBanco);
-
-        bool cpfExiste = await _context.Alunos
-            .AnyAsync(a =>
+            bool cpfExiste = await _context.Alunos.AnyAsync(a =>
                 a.Cpf == aluno.Cpf &&
-                a.AlunoId != id);
+                a.AlunoId != aluno.AlunoId);
 
-        if (cpfExiste)
+            if (cpfExiste)
+            {
+                ModelState.AddModelError("Cpf", "Este CPF já está cadastrado.");
+                await CarregarPlanos();
+                return View(aluno);
+            }
+
+            bool planoExiste = await _context.Planos.AnyAsync(p =>
+                p.PlanoId == aluno.PlanoId && p.Ativo == true);
+
+            if (!planoExiste)
+            {
+                ModelState.AddModelError("PlanoId", "Selecione um plano válido.");
+                await CarregarPlanos();
+                return View(aluno);
+            }
+
+            try
+            {
+                alunoBanco.Nome = aluno.Nome;
+                alunoBanco.Cpf = aluno.Cpf;
+                alunoBanco.Telefone = aluno.Telefone;
+                alunoBanco.PlanoId = aluno.PlanoId;
+
+                await _context.SaveChangesAsync();
+
+                TempData["Sucesso"] = "Aluno atualizado com sucesso!";
+
+                if (User.IsInRole("Administrador"))
+                    return RedirectToAction(nameof(Index));
+
+                return RedirectToAction(nameof(Details),
+                    new { id = alunoBanco.AlunoId });
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Não foi possível salvar as alterações no banco de dados.");
+
+                await CarregarPlanos();
+                return View(aluno);
+            }
+        }
+
+
+        [Authorize(Roles = "Administrador")]
+        public async Task<IActionResult> Delete(int? id)
         {
-            ModelState.AddModelError(
-                nameof(aluno.Cpf),
-                "Este CPF já está cadastrado."
-            );
+            if (id == null)
+                return NotFound();
+
+            var aluno = await _context.Alunos
+                .Include(a => a.Plano)
+                .FirstOrDefaultAsync(a => a.AlunoId == id);
+
+            if (aluno == null)
+                return NotFound();
 
             return View(aluno);
         }
 
-        bool planoExiste = await _context.Planos
-            .AnyAsync(p =>
-                p.PlanoId == aluno.PlanoId &&
-                p.Ativo == true);
-
-        if (!planoExiste)
+        [Authorize(Roles = "Administrador")]
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            ModelState.AddModelError(
-                nameof(aluno.PlanoId),
-                "Selecione um plano válido."
-            );
+            var aluno = await _context.Alunos
+                .FirstOrDefaultAsync(a => a.AlunoId == id);
 
-            return View(aluno);
+            if (aluno == null)
+                return NotFound();
+
+            _context.Alunos.Remove(aluno);
+            await _context.SaveChangesAsync();
+
+            TempData["Sucesso"] = "Aluno excluído com sucesso!";
+
+            return RedirectToAction(nameof(Index));
         }
 
-        alunoBanco.Nome = aluno.Nome;
-        alunoBanco.Cpf = aluno.Cpf;
-        alunoBanco.Telefone = aluno.Telefone;
-        alunoBanco.PlanoId = aluno.PlanoId;
-
-        await _context.SaveChangesAsync();
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // GET: Aluno/Delete/5
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (id == null)
-            return NotFound();
-
-        var usuarioId = _userManager.GetUserId(User);
-
-        var aluno = await _context.Alunos
-            .FirstOrDefaultAsync(a =>
-                a.AlunoId == id &&
-                a.UsuarioId == usuarioId);
-
-        if (aluno == null)
-            return NotFound();
-
-        return View(aluno);
-    }
-
-    // POST: Aluno/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
-    {
-        var usuarioId = _userManager.GetUserId(User);
-
-        var aluno = await _context.Alunos
-            .FirstOrDefaultAsync(a =>
-                a.AlunoId == id &&
-                a.UsuarioId == usuarioId);
-
-        if (aluno == null)
-            return NotFound();
-
-        _context.Alunos.Remove(aluno);
-
-        await _context.SaveChangesAsync();
-
-        // Não exclui a conta do Identity automaticamente.
-        // A exclusão da conta deve seguir uma regra própria.
-
-        return RedirectToAction(nameof(Index));
-    }
-
-    // Carrega os planos disponíveis
-    private async Task CarregarPlanos()
-    {
-        ViewBag.Planos = await _context.Planos
-            .Where(p => p.Ativo == true)
-            .ToListAsync();
+        private async Task CarregarPlanos()
+        {
+            ViewBag.Planos = await _context.Planos
+                .Where(p => p.Ativo == true)
+                .ToListAsync();
+        }
     }
 }
