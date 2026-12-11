@@ -16,6 +16,10 @@ O sistema permite que personais gerenciem as fichas de treino de seus alunos, or
 - Visualização dos detalhes das fichas de treino.
 - Controle de acesso às informações conforme o vínculo entre personal e aluno.
 
+## Vídeo de Demonstração
+
+https://drive.google.com/drive/u/2/home
+
 ## Layout
 
 ### Tela inicial
