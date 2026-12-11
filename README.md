@@ -18,7 +18,7 @@ O sistema permite que personais gerenciem as fichas de treino de seus alunos, or
 
 ## Vídeo de Demonstração
 
-https://drive.google.com/drive/u/2/home
+https://drive.google.com/file/d/17dT6hJQ-93XDb4TGVsFW2TcJkt2k3u24/view?usp=sharing
 
 ## Layout
 
